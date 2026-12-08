@@ -25,7 +25,7 @@ rm -rf feeds/luci/applications/luci-app-lucky
 
 #添加额外软件包
 git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
-git clone https://github.com/sbwml/feeds_packages_lang_node-prebuilt -b packages-24.10 feeds/packages/lang/node
+git clone https://github.com/sbwml/feeds_packages_lang_node-prebuilt -b packages-25.12 feeds/packages/lang/node
 #添加argon-config 使用 最新argon-23.05-luci
 git clone --depth=1 https://github.com/jerrykuku/luci-theme-argon package/luci-theme-argon
 #git clone -b 18.06 https://github.com/jerrykuku/luci-theme-argon package/lean/luci-theme-argon
