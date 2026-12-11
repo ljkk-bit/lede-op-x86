@@ -109,19 +109,22 @@ jobs:
     - name: Setup ccache
       run: |
         cd openwrt
-        # 先把所有要开的选项写进 .config
+        # 必须先开启 CONFIG_DEVEL=y，否则 make defconfig 会自动删除 CONFIG_CCACHE=y
+        sed -i 's/^# CONFIG_DEVEL is not set/CONFIG_DEVEL=y/g' .config
+        grep -q '^CONFIG_DEVEL=y' .config || echo 'CONFIG_DEVEL=y' >> .config
         sed -i 's/^# CONFIG_CCACHE is not set/CONFIG_CCACHE=y/g' .config
         grep -q '^CONFIG_CCACHE=y' .config || echo 'CONFIG_CCACHE=y' >> .config
-        sed -i "s|^CONFIG_CCACHE_DIR=.*|CONFIG_CCACHE_DIR=\"$PWD/.ccache\"|" .config
-        grep -q '^CONFIG_CCACHE_DIR=' .config || echo "CONFIG_CCACHE_DIR=\"$PWD/.ccache\"" >> .config
-        # defconfig 放最后，把上面烘焙进配置并同步，消除 out-of-sync
         make defconfig
-        # 校验两个值都在（若 defconfig 把 CCACHE_DIR 冲掉，补一次再 defconfig）
-        grep '^CONFIG_CCACHE' .config
-        export CCACHE_DIR=$PWD/.ccache
+        # 验证输出：必须同时看到 CONFIG_DEVEL=y 和 CONFIG_CCACHE=y
+        grep -E '^CONFIG_(DEVEL|CCACHE)' .config
+        mkdir -p "$PWD/.ccache"
+        rm -rf ~/.ccache
+        ln -s "$PWD/.ccache" ~/.ccache
+        echo "CCACHE_DIR=$PWD/.ccache" >> $GITHUB_ENV
         ccache -M 3.2G
         ccache -z
-        echo "ccache 已配置，最大缓存 3.2GB"
+        echo "ccache 已激活，最大缓存 3.2GB"
+
 
     - name: Cache dl (源码包)
       uses: actions/cache@v4
