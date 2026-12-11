@@ -107,10 +107,12 @@ jobs:
     - name: Setup ccache
       run: |
         cd openwrt
-        sed -i 's/# CONFIG_CCACHE is not set/CONFIG_CCACHE=y/g' .config
-        grep -q "CONFIG_CCACHE=y" .config || echo "CONFIG_CCACHE=y" >> .config
+        sed -i 's/^# CONFIG_CCACHE is not set/CONFIG_CCACHE=y/g' .config
+        grep -q '^CONFIG_CCACHE=y' .config || echo 'CONFIG_CCACHE=y' >> .config
         make defconfig
-        grep "CONFIG_CCACHE" .config
+        sed -i "s|^CONFIG_CCACHE_DIR=.*|CONFIG_CCACHE_DIR=\"$PWD/.ccache\"|" .config
+        grep -q '^CONFIG_CCACHE_DIR=' .config || echo "CONFIG_CCACHE_DIR=\"$PWD/.ccache\"" >> .config
+        grep '^CONFIG_CCACHE' .config
         export CCACHE_DIR=$PWD/.ccache
         ccache -M 3.2G
         ccache -z
@@ -129,17 +131,20 @@ jobs:
       uses: actions/cache@v4
       with:
         path: openwrt/.ccache
-        key: ccache-${{ hashFiles('openwrt/.config') }}-${{ github.run_id }}
+        key: ccache-${{ hashFiles('openwrt/.config') }}
         restore-keys: |
-          ccache-${{ hashFiles('openwrt/.config') }}-
+                                                     
           ccache-
 
-    - name: Cache toolchain (工具链)
+     - name: Cache toolchain (工具链与构建状态标记)
       uses: actions/cache@v4
       with:
         path: |
           openwrt/staging_dir/toolchain-*
           openwrt/staging_dir/host*
+          openwrt/staging_dir/stamp
+          openwrt/build_dir/toolchain-*/.*
+          openwrt/build_dir/host*/.*
         key: toolchain-${{ hashFiles('openwrt/include/kernel-version.mk') }}-${{ hashFiles('openwrt/.config') }}
         restore-keys: |
           toolchain-${{ hashFiles('openwrt/include/kernel-version.mk') }}-
@@ -194,11 +199,16 @@ jobs:
         [ -s DEVICE_NAME ] && echo "DEVICE_NAME=_$(cat DEVICE_NAME)" >> $GITHUB_ENV
         echo "FILE_DATE=_$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
 
-    - name: Show ccache stats
+      - name: Show ccache stats
       if: (!cancelled())
       run: |
         echo "=== ccache 编译缓存统计 ==="
-        CCACHE_DIR=$GITHUB_WORKSPACE/openwrt/.ccache ccache -s
+        export CCACHE_DIR=$GITHUB_WORKSPACE/openwrt/.ccache
+        if [ -x openwrt/staging_dir/host/bin/ccache ]; then
+          openwrt/staging_dir/host/bin/ccache -s
+        else
+          ccache -s
+        fi
 
     - name: Check space usage
       if: (!cancelled())
