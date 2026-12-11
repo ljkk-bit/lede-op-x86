@@ -109,11 +109,14 @@ jobs:
     - name: Setup ccache
       run: |
         cd openwrt
+        # 先把所有要开的选项写进 .config
         sed -i 's/^# CONFIG_CCACHE is not set/CONFIG_CCACHE=y/g' .config
         grep -q '^CONFIG_CCACHE=y' .config || echo 'CONFIG_CCACHE=y' >> .config
-        make defconfig
         sed -i "s|^CONFIG_CCACHE_DIR=.*|CONFIG_CCACHE_DIR=\"$PWD/.ccache\"|" .config
         grep -q '^CONFIG_CCACHE_DIR=' .config || echo "CONFIG_CCACHE_DIR=\"$PWD/.ccache\"" >> .config
+        # defconfig 放最后，把上面烘焙进配置并同步，消除 out-of-sync
+        make defconfig
+        # 校验两个值都在（若 defconfig 把 CCACHE_DIR 冲掉，补一次再 defconfig）
         grep '^CONFIG_CCACHE' .config
         export CCACHE_DIR=$PWD/.ccache
         ccache -M 3.2G
