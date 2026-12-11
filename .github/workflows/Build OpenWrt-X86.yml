@@ -175,8 +175,10 @@ jobs:
         cd openwrt
         export CCACHE_DIR=$PWD/.ccache
         echo -e "$(nproc) thread compile tools & toolchain"
+        # 在 Ubuntu 24.04 下编工具链时禁用 _FORTIFY_SOURCE，解决 binutils-2.42 链接 libiberty.a 报错
         make tools/compile -j$(nproc) || make tools/compile -j1 V=s
-        make toolchain/compile -j$(nproc) || make toolchain/compile -j1 V=s
+        CFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" CXXFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" make toolchain/compile -j$(nproc) || CFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" CXXFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" make toolchain/compile -j1 V=s
+
 
     - name: Compile the firmware
       id: compile
