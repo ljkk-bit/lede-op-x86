@@ -124,9 +124,8 @@ jobs:
       uses: actions/cache@v4
       with:
         path: openwrt/dl
-        key: dl-${{ hashFiles('openwrt/feeds.conf.default') }}-${{ hashFiles('openwrt/.config') }}
+        key: dl-${{ hashFiles('openwrt/feeds.conf.default') }}
         restore-keys: |
-          dl-${{ hashFiles('openwrt/feeds.conf.default') }}-
           dl-
 
     - name: Cache ccache (编译器缓存)
