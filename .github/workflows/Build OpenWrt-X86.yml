@@ -132,7 +132,7 @@ jobs:
       with:
         path: openwrt/.ccache
         key: ccache-${{ hashFiles('openwrt/.config') }}
-        restore-keys: |                                                     
+        restore-keys: |
           ccache-
 
     - name: Cache toolchain (工具链与构建状态标记)
@@ -163,28 +163,13 @@ jobs:
       if: (!cancelled())
       run: df -hT
 
-    - name: Pre-compile tools and toolchain (预编译工具链与防冲突标记)
+    - name: Pre-compile tools and toolchain (预编译工具链防超时)
       run: |
         cd openwrt
         export CCACHE_DIR=$PWD/.ccache
-        if ls staging_dir/toolchain-*/bin/*-gcc >/dev/null 2>&1; then
-          echo "✅ 检测到已恢复 toolchain 缓存，正在同步构建标记以跳过重复编译..."
-          mkdir -p build_dir/host build_dir/hostpkg
-          touch staging_dir/host/.prepared staging_dir/hostpkg/.prepared
-          for tc_dir in staging_dir/toolchain-*; do
-            if [ -d "$tc_dir" ]; then
-              tc_name=$(basename "$tc_dir")
-              mkdir -p "build_dir/$tc_name"
-              touch "$tc_dir/.prepared" "build_dir/$tc_name/.prepared"
-            fi
-          done
-          find staging_dir/toolchain-* staging_dir/host* -exec touch {} + 2>/dev/null || true
-          echo "✅ 工具链标记同步完成，直接进入固件主编译！"
-        else
-          echo "⏳ 未检测到 toolchain 缓存，开始全新预编译..."
-          make tools/compile -j$(nproc) || make tools/compile -j1 V=s
-          make toolchain/compile -j$(nproc) || make toolchain/compile -j1 V=s
-        fi
+        echo -e "$(nproc) thread compile tools & toolchain"
+        make tools/compile -j$(nproc) || make tools/compile -j1 V=s
+        make toolchain/compile -j$(nproc) || make toolchain/compile -j1 V=s
 
     - name: Compile the firmware
       id: compile
