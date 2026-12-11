@@ -12,6 +12,8 @@ name: Build OpenWrt-X86
 
 on:
   repository_dispatch:
+  schedule:
+    - cron: '0 20 * * 6'
   workflow_dispatch:
     inputs:
       ssh:
