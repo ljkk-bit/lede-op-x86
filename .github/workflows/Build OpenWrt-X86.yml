@@ -176,7 +176,7 @@ jobs:
         export CCACHE_DIR=$PWD/.ccache
         echo -e "$(nproc) thread compile tools & toolchain"
         make tools/compile -j$(nproc) || make tools/compile -j1 V=s
-        make toolchain/compile -j$(nproc) || make toolchain/compile -j1 V=s
+        make toolchain/compile HOST_CFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" -j$(nproc) || make toolchain/compile HOST_CFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" -j1 V=s
 
 
     - name: Compile the firmware
