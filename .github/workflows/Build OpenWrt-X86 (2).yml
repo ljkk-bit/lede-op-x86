@@ -142,20 +142,6 @@ jobs:
         restore-keys: |
           ccache-
 
-    - name: Cache toolchain (工具链与构建状态标记)
-      uses: actions/cache@v4
-      with:
-        path: |
-          openwrt/staging_dir/toolchain-*
-          openwrt/staging_dir/host*
-          openwrt/staging_dir/stamp
-          openwrt/build_dir/toolchain-*/.*
-          openwrt/build_dir/host*/.*
-        key: toolchain-${{ hashFiles('openwrt/include/kernel-version.mk') }}-${{ hashFiles('openwrt/.config') }}
-        restore-keys: |
-          toolchain-${{ hashFiles('openwrt/include/kernel-version.mk') }}-
-          toolchain-
-
     - name: Download package
       id: package
       run: |
@@ -176,7 +162,7 @@ jobs:
         export CCACHE_DIR=$PWD/.ccache
         echo -e "$(nproc) thread compile tools & toolchain"
         make tools/compile -j$(nproc) || make tools/compile -j1 V=s
-        make toolchain/compile EXTRA_CFLAGS="-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" -j$(nproc) || make toolchain/compile EXTRA_CFLAGS="-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" -j1 V=s
+        make toolchain/compile -j$(nproc) || make toolchain/compile -j1 V=s
 
 
 
