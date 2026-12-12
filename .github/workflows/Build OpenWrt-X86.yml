@@ -142,20 +142,6 @@ jobs:
         restore-keys: |
           ccache-
 
-    - name: Cache toolchain (工具链与构建状态标记)
-      uses: actions/cache@v4
-      with:
-        path: |
-          openwrt/staging_dir/toolchain-*
-          openwrt/staging_dir/host*
-          openwrt/staging_dir/stamp
-          openwrt/build_dir/toolchain-*/.*
-          openwrt/build_dir/host*/.*
-        key: toolchain-${{ hashFiles('openwrt/include/kernel-version.mk') }}-${{ hashFiles('openwrt/.config') }}
-        restore-keys: |
-          toolchain-${{ hashFiles('openwrt/include/kernel-version.mk') }}-
-          toolchain-
-
     - name: Download package
       id: package
       run: |
