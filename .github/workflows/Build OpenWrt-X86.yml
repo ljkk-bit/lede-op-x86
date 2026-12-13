@@ -20,6 +20,9 @@ on:
         description: 'SSH connection to Actions'
         required: false
         default: 'false'
+      triggered_by:
+        description: '触发来源'
+        default: 'cloudflare-worker'
 
 env:
   REPO_URL: https://github.com/coolsnowwolf/lede
