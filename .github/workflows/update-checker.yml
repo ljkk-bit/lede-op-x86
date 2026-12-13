@@ -17,6 +17,11 @@ env:
 
 on:
   workflow_dispatch:
+    
+   inputs:
+      triggered_by:
+        description: '触发来源'
+        default: 'cloudflare-worker'
   schedule:
     - cron: 6 4 * * *
 
