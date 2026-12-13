@@ -13,7 +13,7 @@ name: Build OpenWrt-X86-24.10
 on:
   repository_dispatch:
   schedule:
-    - cron: '30 0 * * 0'
+    - cron: '33 2 * * 1'
   workflow_dispatch:
     inputs:
       ssh:
