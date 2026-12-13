@@ -18,7 +18,7 @@ env:
 on:
   workflow_dispatch:
   schedule:
-    - cron: '13,43 * * * *'
+    - cron: "13,43 * * * *"
 
 jobs:
   check:
@@ -56,3 +56,12 @@ jobs:
       with:
         retain_days: 1
         keep_minimum_runs: 1
+  # 防 60 天休眠自动保活
+    - name: Keepalive Workflow
+      uses: gautamkrishnar/keepalive-workflow@v2
+      with:
+        # 距离上次提交超过 50 天时自动提交一次保活（默认 50 天，可按需调整）
+        time_elapsed: 50
+        committer_name: GitHub Actions
+        committer_email: actions@github.com
+        commit_message: "chore: keep workflow active"
