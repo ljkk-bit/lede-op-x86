@@ -76,6 +76,11 @@ sed -i 's/192.168.1.1/192.168.216.2/g' package/base-files/files/bin/config_gener
 #readd cpufreq for aarch64
 #sed -i 's/LUCI_DEPENDS.*/LUCI_DEPENDS:=\@\(arm\|\|aarch64\)/g' package/lean/luci-app-cpufreq/Makefile
 #sed -i 's/services/system/g'  package/lean/luci-app-cpufreq/luasrc/controller/cpufreq.lua
+
+
+./scripts/feeds update -a
+./scripts/feeds install -a -f
+
 # 修复 helloworld 中 gn (2026-12-10-b8110851) 编译缺少 cipd 的报错
 GN_DIR="feeds/helloworld/gn"
 if [ -d "$GN_DIR" ] && grep -q "b8110851" "$GN_DIR/Makefile"; then
@@ -95,8 +100,7 @@ if [ -d "$GN_DIR" ] && grep -q "b8110851" "$GN_DIR/Makefile"; then
 EOF
 fi
 
-./scripts/feeds update -a
-./scripts/feeds install -a -f
+
 
 
 
