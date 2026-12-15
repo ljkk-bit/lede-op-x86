@@ -68,7 +68,6 @@ cp -rf istore package/istore
 #rm -rf istore-ui istore
 
 
-
 # Modify default IP
 sed -i 's/192.168.1.1/192.168.216.2/g' package/base-files/files/bin/config_generate
 #sed -i 's/192.168.1.1/192.168.99.2/g' package/base-files/luci2/bin/config_generate
@@ -77,28 +76,8 @@ sed -i 's/192.168.1.1/192.168.216.2/g' package/base-files/files/bin/config_gener
 #sed -i 's/LUCI_DEPENDS.*/LUCI_DEPENDS:=\@\(arm\|\|aarch64\)/g' package/lean/luci-app-cpufreq/Makefile
 #sed -i 's/services/system/g'  package/lean/luci-app-cpufreq/luasrc/controller/cpufreq.lua
 
-
 ./scripts/feeds update -a
 ./scripts/feeds install -a -f
-
-# 修复 helloworld 中 gn (2026-12-10-b8110851) 编译缺少 cipd 的报错
-GN_DIR="feeds/helloworld/gn"
-if [ -d "$GN_DIR" ] && grep -q "b8110851" "$GN_DIR/Makefile"; then
-    mkdir -p "$GN_DIR/patches"
-    cat << 'EOF' > "$GN_DIR/patches/999-skip-cipd.patch"
---- a/build/gen.py
-+++ b/build/gen.py
-@@ -475,7 +475,7 @@ def WriteGNNinja(path, platform, host, options, args_list):
-     if not options.no_last_commit_position:
-       GenerateLastCommitPosition(host, os.path.join(out_dir, 'last_commit_position.h'))
- 
--    install(toolchain.packages)
-+    pass # install(toolchain.packages)
- 
-   # Write the main build.ninja file
-   build_ninja = os.path.join(out_dir, 'build.ninja')
-EOF
-fi
 
 
 
