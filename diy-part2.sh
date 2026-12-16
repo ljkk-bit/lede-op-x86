@@ -37,7 +37,7 @@ pushd package/luci-app-openclash/tools/po2lmo
 make && sudo make install
 popd
 #rm -rf OpenClash
-git clone --depth=1 https://github.com/kongfl888/luci-app-adguardhome.git package/luci-app-adguardhome
+git clone --depth=1 https://github.com/kenzok78/luci-app-adguardhome.git package/luci-app-adguardhome
 #git clone --depth=1 https://github.com/lisaac/luci-app-dockerman.git
 #cp -rf luci-app-dockerman/applications/luci-app-dockerman package/luci-app-dockerman
 #git clone --depth=1 https://github.com/destan19/OpenAppFilter.git package/OpenAppFilter
